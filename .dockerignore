@@ -10,8 +10,6 @@ __pycache__/
 .ipynb_checkpoints/
 
 data/
-src/
-reports/
 mlruns/
 mlartifacts/
 dvc.yaml
