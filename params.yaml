@@ -1,0 +1,49 @@
+# Original sir-project parameters retained at the top level.
+test_size: 0.2
+random_state: 42
+cv_folds: 5
+n_trials: 20
+experiment_name: TELECOM_CHURN_DVC_PIPELINE
+
+# Telecom dataset configuration.
+data:
+  path: data/raw/customer_churn_dataset-testing-master.csv
+  target_column: Churn
+  id_column: CustomerID
+
+# Feature groups used by the Telecom preprocessing pipeline.
+preprocessing:
+  numerical_columns:
+    - Age
+    - Tenure
+    - Usage Frequency
+    - Support Calls
+    - Payment Delay
+    - Total Spend
+    - Last Interaction
+  nominal_columns:
+    - Gender
+    - Subscription Type
+  ordinal_columns:
+    - Contract Length
+  ordinal_order:
+    - Monthly
+    - Quarterly
+    - Annual
+
+# Sir's multi-criteria model selection settings.
+selection:
+  max_accuracy_gap_pct: 5.0
+  accuracy_tolerance_pct: 1.0
+  weights:
+    model_size_mb: 0.4
+    training_time_seconds: 0.3
+    prediction_time_ms: 0.3
+  fallback_if_none_eligible: smallest_gap
+  gap_penalty_in_search: true
+  gap_penalty_weight: 1.0
+
+measurement:
+  training_time_repeats: 3
+  prediction_n_samples: 50
+  prediction_repeats: 5

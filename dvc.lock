@@ -1,0 +1,237 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: data/raw/customer_churn_dataset-testing-master.csv
+      hash: md5
+      md5: 55289b95d9b4310f554778c725097c5b
+      size: 3282220
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: bb47454abab644a6b9f4a098f30739b2
+      size: 1819
+    params:
+      params.yaml:
+        data:
+          path: data/raw/customer_churn_dataset-testing-master.csv
+          target_column: Churn
+          id_column: CustomerID
+        preprocessing:
+          numerical_columns:
+          - Age
+          - Tenure
+          - Usage Frequency
+          - Support Calls
+          - Payment Delay
+          - Total Spend
+          - Last Interaction
+          nominal_columns:
+          - Gender
+          - Subscription Type
+          ordinal_columns:
+          - Contract Length
+          ordinal_order:
+          - Monthly
+          - Quarterly
+          - Annual
+    outs:
+    - path: data/ingested/telecom_churn.csv
+      hash: md5
+      md5: effe5b65457fda8c6cd2b41c662e8b3c
+      size: 2907071
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+    - path: data/ingested/telecom_churn.csv
+      hash: md5
+      md5: effe5b65457fda8c6cd2b41c662e8b3c
+      size: 2907071
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: 0fd87a3e7c76eb4da65f783062d6238a
+      size: 1428
+    params:
+      params.yaml:
+        data:
+          path: data/raw/customer_churn_dataset-testing-master.csv
+          target_column: Churn
+          id_column: CustomerID
+        random_state: 42
+        test_size: 0.2
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: aac65f355c125ba04a47d40114f54693
+      size: 581684
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 7d7870e0bb281b942a9df4bb346d5cf4
+      size: 2325519
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: aac65f355c125ba04a47d40114f54693
+      size: 581684
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 7d7870e0bb281b942a9df4bb346d5cf4
+      size: 2325519
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: 24cb4f1e6a7ab08ccf625cb898f896ea
+      size: 1714
+    params:
+      params.yaml:
+        data:
+          path: data/raw/customer_churn_dataset-testing-master.csv
+          target_column: Churn
+          id_column: CustomerID
+        preprocessing:
+          numerical_columns:
+          - Age
+          - Tenure
+          - Usage Frequency
+          - Support Calls
+          - Payment Delay
+          - Total Spend
+          - Last Interaction
+          nominal_columns:
+          - Gender
+          - Subscription Type
+          ordinal_columns:
+          - Contract Length
+          ordinal_order:
+          - Monthly
+          - Quarterly
+          - Annual
+    outs:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: c8d35f8f5888bc5eaa494c9d66c141d6
+      size: 555928
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: b29d687870e97561a8b9f02b2046c800
+      size: 2222515
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 21207447755e2389673acd0020efc178
+      size: 38632
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: 016a963da0e05258435bd1f857b15ab5
+      size: 154504
+  model_building:
+    cmd: python src/model_building.py
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: b29d687870e97561a8b9f02b2046c800
+      size: 2222515
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: 016a963da0e05258435bd1f857b15ab5
+      size: 154504
+    - path: src/model_building.py
+      hash: md5
+      md5: 53484cef75316f5fbfe26a6acc221c42
+      size: 23155
+    params:
+      params.yaml:
+        cv_folds: 5
+        experiment_name: TELECOM_CHURN_DVC_PIPELINE
+        measurement:
+          training_time_repeats: 3
+          prediction_n_samples: 50
+          prediction_repeats: 5
+        n_trials: 20
+        preprocessing:
+          numerical_columns:
+          - Age
+          - Tenure
+          - Usage Frequency
+          - Support Calls
+          - Payment Delay
+          - Total Spend
+          - Last Interaction
+          nominal_columns:
+          - Gender
+          - Subscription Type
+          ordinal_columns:
+          - Contract Length
+          ordinal_order:
+          - Monthly
+          - Quarterly
+          - Annual
+        random_state: 42
+        selection:
+          max_accuracy_gap_pct: 5.0
+          accuracy_tolerance_pct: 1.0
+          weights:
+            model_size_mb: 0.4
+            training_time_seconds: 0.3
+            prediction_time_ms: 0.3
+          fallback_if_none_eligible: smallest_gap
+          gap_penalty_in_search: true
+          gap_penalty_weight: 1.0
+    outs:
+    - path: models
+      hash: md5
+      md5: 9d16d3ad4310c7d038625fe7d2c21e79.dir
+      size: 52039562
+      nfiles: 7
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: a9801b7f80a1d30b5c478cf2d58c4e0c
+      size: 569
+    - path: reports/model_comparison.md
+      hash: md5
+      md5: 5f0cfd9590bc582f4e1c88410e7e06ac
+      size: 801
+    - path: reports/model_selection.json
+      hash: md5
+      md5: 17451df80aa71c8e56eed5f3ed2f8afe
+      size: 5967
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: c8d35f8f5888bc5eaa494c9d66c141d6
+      size: 555928
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 21207447755e2389673acd0020efc178
+      size: 38632
+    - path: models
+      hash: md5
+      md5: 9d16d3ad4310c7d038625fe7d2c21e79.dir
+      size: 52039562
+      nfiles: 7
+    - path: reports/model_selection.json
+      hash: md5
+      md5: 17451df80aa71c8e56eed5f3ed2f8afe
+      size: 5967
+    - path: src/model_evaluation.py
+      hash: md5
+      md5: d672df053401ee038da011accc4143d1
+      size: 6856
+    params:
+      params.yaml:
+        data:
+          path: data/raw/customer_churn_dataset-testing-master.csv
+          target_column: Churn
+          id_column: CustomerID
+        experiment_name: TELECOM_CHURN_DVC_PIPELINE
+    outs:
+    - path: reports/evaluation_details.json
+      hash: md5
+      md5: 7e4d547cb95da0e6d4ba8b7553b8095f
+      size: 5934
+    - path: reports/metrics.json
+      hash: md5
+      md5: 3419a5a760a1a75a0b84cae72a423214
+      size: 609
